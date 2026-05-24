@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "desafio_dia_2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "21046cd4-191b-4189-bb52-b807cfdc6fd5"
+  }
+}
