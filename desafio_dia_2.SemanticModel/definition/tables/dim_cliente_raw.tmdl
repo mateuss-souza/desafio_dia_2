@@ -1,0 +1,101 @@
+table dim_cliente_raw
+	lineageTag: b4eebff1-8328-46c5-b082-3735ad2d8b22
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 671040db-23de-4ab8-a169-435d22454b4b
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_cliente
+		dataType: string
+		lineageTag: 2028e962-67fc-454a-82c0-487efbc3bb80
+		summarizeBy: none
+		sourceColumn: nome_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnpj
+		dataType: string
+		lineageTag: 5622254f-0c11-4c24-ac32-ce1d17af7f2f
+		summarizeBy: none
+		sourceColumn: cnpj
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_cliente
+		dataType: string
+		lineageTag: 8a30f5b2-eb82-48b5-a7ee-07bc42365098
+		summarizeBy: none
+		sourceColumn: tipo_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 357cc2f7-71f7-4668-b2e2-d996b593b811
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf_nome
+		dataType: string
+		lineageTag: ce1b60f2-5dd1-42c3-a50f-36246efeb3c8
+		summarizeBy: none
+		sourceColumn: uf_nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column cidade
+		dataType: string
+		lineageTag: 7af8f94e-1b92-4c0e-9106-1acf69b71ff2
+		summarizeBy: none
+		sourceColumn: cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column limite_credito_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e395e55-fcc2-4629-95f6-64fa88715c81
+		summarizeBy: none
+		sourceColumn: limite_credito_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_cadastro
+		dataType: string
+		lineageTag: 1eb2390f-26bc-4d96-a65f-7d9e25cc405d
+		summarizeBy: none
+		sourceColumn: data_cadastro
+
+		annotation SummarizationSetBy = Automatic
+
+	column cidade_clean = IF(OR(ISBLANK(dim_cliente_raw[cidade]), dim_cliente_raw[cidade] = ""), "Não Informado", dim_cliente_raw[cidade])
+		dataType: string
+		displayFolder: Limpeza
+		lineageTag: 63e306fc-0604-4b20-9e3c-956d6eb9e315
+		summarizeBy: none
+
+	column regiao = SWITCH(TRUE(), dim_cliente_raw[uf] IN {"SP","RJ","MG","ES"}, "Sudeste", dim_cliente_raw[uf] IN {"RS","SC","PR"}, "Sul", dim_cliente_raw[uf] IN {"BA","SE","AL","PE","PB","RN","CE","PI","MA"}, "Nordeste", dim_cliente_raw[uf] IN {"GO","MT","MS","DF"}, "Centro-Oeste", dim_cliente_raw[uf] IN {"AM","PA","AC","RO","RR","AP","TO"}, "Norte", "Outros")
+		dataType: string
+		displayFolder: Limpeza
+		lineageTag: 490acabb-4ef0-4b2e-b7e0-19be8435cc3a
+		summarizeBy: none
+
+	partition dim_cliente_raw = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("\\Mac\Home\Downloads\raw\raw\dim_cliente_raw.csv"),[Delimiter=";", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"id_cliente", Int64.Type}, {"nome_cliente", type text}, {"cnpj", type text}, {"tipo_cliente", type text}, {"uf", type text}, {"uf_nome", type text}, {"cidade", type text}, {"limite_credito_brl", Int64.Type}, {"data_cadastro", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,305 @@
+table fato_vendas_raw
+	lineageTag: 4da38161-6a59-4ad2-ab4e-84bc5285aabf
+
+	measure 'Receita Líquida' = SUM(fato_vendas_raw[valor_liquido_brl])
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Vendas
+		lineageTag: 56571eee-d195-40e1-9715-3d0471bdd4cc
+
+	measure 'Custo Total Vendas' = SUM(fato_vendas_raw[custo_total_brl])
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Vendas
+		lineageTag: 6b1bf847-1b8d-4c1b-84f4-9f369ca8ff0e
+
+	measure 'Qtd Vendas' = COUNTROWS(fato_vendas_raw)
+		formatString: #,0
+		displayFolder: Vendas
+		lineageTag: edb0ad35-3ab3-4341-9c81-cb52abdc9d65
+
+	measure 'Margem Bruta R$' = [Receita Líquida] - [Custo Total Vendas]
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Vendas
+		lineageTag: 9d7c4407-1393-481a-8ecd-cd88d8b35c12
+
+	measure 'Margem Bruta %' = DIVIDE([Margem Bruta R$], [Receita Líquida])
+		formatString: 0.00%
+		displayFolder: Vendas
+		lineageTag: 2eefe0a6-d9b5-4e25-8d98-9b2139cd8371
+
+	measure 'Ticket Médio' = DIVIDE([Receita Líquida], [Qtd Vendas])
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Vendas
+		lineageTag: fde94c15-3ecb-40ec-b417-40e5389f1e9f
+
+	measure 'Desconto Médio %' = AVERAGE(fato_vendas_raw[desconto_pct_real])
+		formatString: 0.00%
+		displayFolder: Vendas
+		lineageTag: 08899f4d-7b61-4125-92ba-ba9fed57b06d
+
+	measure '% Vendas Sem Data' = DIVIDE(COUNTROWS(FILTER(fato_vendas_raw, ISBLANK(fato_vendas_raw[data_venda_clean]))), [Qtd Vendas])
+		formatString: 0.00%
+		displayFolder: Qualidade
+		lineageTag: 727bd034-5fb0-4199-a1f8-50678e0ec735
+
+	measure 'Qtd Vendas Margem Negativa' = CALCULATE([Qtd Vendas], fato_vendas_raw[margem_bruta_brl] < 0)
+		formatString: #,0
+		displayFolder: Alertas
+		lineageTag: 0dc4946f-997e-4bb3-bea2-168765a5f977
+
+	measure 'Prejuízo Margem Negativa' = CALCULATE(SUM(fato_vendas_raw[margem_bruta_brl]), fato_vendas_raw[margem_bruta_brl] < 0)
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Alertas
+		lineageTag: f72c8810-4ac2-46ef-a57c-185b67556910
+
+	measure '% Baterias Margem Negativa' =
+			DIVIDE(
+			    CALCULATE([Qtd Vendas], fato_vendas_raw[margem_bruta_brl] < 0, dim_produto_raw[categoria] = "Bateria"),
+			    CALCULATE([Qtd Vendas], dim_produto_raw[categoria] = "Bateria")
+			)
+		formatString: 0.00%
+		displayFolder: Alertas
+		lineageTag: 13bbc62c-00e6-4ae2-95c8-1762df07a6dd
+
+	measure 'Índice Custo Preco Bateria' =
+			VAR avg_cost = CALCULATE(
+			    AVERAGEX(fato_vendas_raw, DIVIDE(fato_vendas_raw[custo_total_brl], fato_vendas_raw[quantidade])),
+			    dim_produto_raw[categoria] = "Bateria"
+			)
+			VAR avg_price = CALCULATE(
+			    AVERAGE(fato_vendas_raw[preco_tabela_brl]),
+			    dim_produto_raw[categoria] = "Bateria"
+			)
+			RETURN DIVIDE(avg_cost, avg_price)
+		formatString: 0.00%
+		displayFolder: Alertas
+		lineageTag: 3c396966-329a-4b70-9c9f-6513efab7b46
+
+	measure 'Receita Bateria em Risco' = CALCULATE([Receita Líquida], dim_produto_raw[categoria] = "Bateria", fato_vendas_raw[margem_bruta_pct] < 0.05)
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Alertas
+		lineageTag: 31a545ca-a24d-4924-a625-6c5b165b17d9
+
+	measure 'Desconto Máximo Seguro Bateria' =
+			VAR indice = [Índice Custo Preco Bateria]
+			RETURN MAX(0, 1 - indice - 0.05)
+		formatString: 0.00%
+		displayFolder: Alertas
+		lineageTag: 2cebe5da-dc44-4b34-8a75-c5f8afa12c7b
+
+	measure 'Qtd Descontos Excessivos Bateria' =
+			VAR max_safe = MAX(0, 1 - [Índice Custo Preco Bateria] - 0.05)
+			RETURN
+			CALCULATE(
+			    [Qtd Vendas],
+			    dim_produto_raw[categoria] = "Bateria",
+			    fato_vendas_raw[desconto_pct_real] > max_safe
+			)
+		formatString: #,0
+		displayFolder: Alertas
+		lineageTag: 7f21e6b6-20de-4a12-9911-e3b8553d4fa5
+
+	measure 'Status Alerta Bateria' =
+			VAR indice = [Índice Custo Preco Bateria]
+			RETURN
+			    IF(indice >= 0.95, "CRITICO  - Margem inviavel",
+			    IF(indice >= 0.88, "ALERTA   - Qualquer desconto da prejuizo",
+			    IF(indice >= 0.83, "ATENCAO  - Desconto max ~17%",
+			    IF(indice >= 0.78, "VIGILANCIA - Desconto max ~22%",
+			    IF(indice >= 0.73, "MODERADO - Monitorar tendencia",
+			                       "OK - Margem Segura")))))
+		displayFolder: Alertas
+		lineageTag: 3332cf46-3540-42b1-a5f2-d2a4556a3029
+
+	column id_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: bc712f78-9e26-407d-bfc8-415ef76018c7
+		summarizeBy: sum
+		sourceColumn: id_venda
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_pedido
+		dataType: int64
+		formatString: 0
+		lineageTag: 21f64295-36bc-4db4-a018-5e20cfce5e5a
+		summarizeBy: sum
+		sourceColumn: id_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_venda
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1dffcefc-7c4b-4593-b4b3-22482c64a5a1
+		summarizeBy: none
+		sourceColumn: data_venda
+
+		variation Variation
+			isDefault
+			relationship: 0401fcee-0b70-44d8-b37a-a47559116d77
+			defaultHierarchy: LocalDateTable_efd66eee-d59c-4c4c-9517-a2a33aa57443.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 709d5cad-35a0-4fc8-9315-e2bf3844279e
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_produto
+		dataType: int64
+		formatString: 0
+		lineageTag: 90814979-793f-4b4e-ac3a-b68296e45b9d
+		summarizeBy: none
+		sourceColumn: id_produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 70ff7ca2-3203-4aff-b248-9938f92a7631
+		summarizeBy: sum
+		sourceColumn: quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_tabela_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: ed1f47fe-ca49-4975-9c81-71976e7d9cf4
+		summarizeBy: sum
+		sourceColumn: preco_tabela_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column desconto_pct
+		dataType: int64
+		formatString: 0
+		lineageTag: ba7b195c-8415-4b87-a217-d8c608014030
+		summarizeBy: sum
+		sourceColumn: desconto_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_unitario_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 99b9d13b-15a0-45c4-816a-1bbbb0e2b0c4
+		summarizeBy: sum
+		sourceColumn: preco_unitario_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_bruto_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 965ec465-688e-435f-baf4-f33670f3348a
+		summarizeBy: sum
+		sourceColumn: valor_bruto_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_desconto_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: ead80d47-ec84-4f17-866f-9f50da675758
+		summarizeBy: sum
+		sourceColumn: valor_desconto_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_liquido_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 0dbd5c27-3285-47e2-af36-78bf2330ae49
+		summarizeBy: sum
+		sourceColumn: valor_liquido_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_total_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 11bdf727-5570-44fd-a066-24c0ad751f8f
+		summarizeBy: sum
+		sourceColumn: custo_total_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal_venda
+		dataType: string
+		lineageTag: 413b4506-c424-42b1-a457-5313afd0b48a
+		summarizeBy: none
+		sourceColumn: canal_venda
+
+		annotation SummarizationSetBy = Automatic
+
+	column forma_pagamento
+		dataType: string
+		lineageTag: ee9f4feb-bc9f-4c21-a0f4-0d8c21750624
+		summarizeBy: none
+		sourceColumn: forma_pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_venda_clean =
+			VAR pedidoAtual = fato_vendas_raw[id_pedido]
+			RETURN
+			IF(
+			    NOT ISBLANK(fato_vendas_raw[data_venda]),
+			    fato_vendas_raw[data_venda],
+			    MAXX(
+			        FILTER(
+			            ALL(fato_vendas_raw),
+			            fato_vendas_raw[id_pedido] = pedidoAtual
+			                && NOT ISBLANK(fato_vendas_raw[data_venda])
+			        ),
+			        fato_vendas_raw[data_venda]
+			    )
+			)
+		dataType: dateTime
+		displayFolder: Limpeza
+		lineageTag: a2a2712b-b943-465a-8cdb-e7d6191076ec
+		summarizeBy: none
+
+	column desconto_pct_real = DIVIDE(fato_vendas_raw[desconto_pct], 10000)
+		dataType: double
+		formatString: 0.00%
+		displayFolder: Limpeza
+		lineageTag: 8da24732-3a20-4c87-83d3-6a1086f7e8ca
+		summarizeBy: none
+
+	column margem_bruta_brl = fato_vendas_raw[valor_liquido_brl] - fato_vendas_raw[custo_total_brl]
+		dataType: double
+		formatString: #,0.00
+		displayFolder: Limpeza
+		lineageTag: 9566d143-e213-4900-a003-dcbfedd2e462
+		summarizeBy: none
+
+	column margem_bruta_pct = DIVIDE(fato_vendas_raw[valor_liquido_brl] - fato_vendas_raw[custo_total_brl], fato_vendas_raw[valor_liquido_brl])
+		dataType: double
+		formatString: 0.00%
+		displayFolder: Limpeza
+		lineageTag: a3af4123-b840-4946-a202-f43c36126d26
+		summarizeBy: none
+
+	partition fato_vendas_raw = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("\\Mac\Home\Downloads\raw\raw\fato_vendas_raw.csv"),[Delimiter=";", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"id_venda", Int64.Type}, {"id_pedido", Int64.Type}, {"data_venda", type date}, {"id_cliente", Int64.Type}, {"id_produto", Int64.Type}, {"quantidade", Int64.Type}, {"preco_tabela_brl", Int64.Type}, {"desconto_pct", Int64.Type}, {"preco_unitario_brl", Int64.Type}, {"valor_bruto_brl", Int64.Type}, {"valor_desconto_brl", Int64.Type}, {"valor_liquido_brl", Int64.Type}, {"custo_total_brl", Int64.Type}, {"canal_venda", type text}, {"forma_pagamento", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

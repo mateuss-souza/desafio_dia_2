@@ -1,0 +1,239 @@
+table fato_logistica_raw
+	lineageTag: b8ad4db0-801a-49d7-bc10-aaa5ff76d5fe
+
+	measure 'Qtd Embarques' = COUNTROWS(fato_logistica_raw)
+		formatString: #,0
+		displayFolder: Logística
+		lineageTag: 4f182412-83d6-46f1-828a-2ce91f1ef895
+
+	measure 'Custo Total Importação' = SUM(fato_logistica_raw[custo_total_importacao_brl])
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Logística
+		lineageTag: 1b9c4998-cbbc-4d5b-8dd3-3eb724032801
+
+	measure 'Custo FOB Total' = SUM(fato_logistica_raw[valor_fob_brl])
+		formatString: R$\ #,0.00;-R$\ #,0.00;R$\ #,0.00
+		displayFolder: Logística
+		lineageTag: ec900dd7-6315-4692-a37d-54c29987a0f0
+
+	measure 'Lead Time Real Médio' = AVERAGE(fato_logistica_raw[lead_time_real_dias])
+		formatString: 0.0
+		displayFolder: Logística
+		lineageTag: 48f9ac6b-ef83-45d2-b601-5bab03610623
+
+	measure 'Atraso Médio (dias)' = CALCULATE(AVERAGE(fato_logistica_raw[atraso_dias]), fato_logistica_raw[atraso_dias] > 0)
+		formatString: 0.0
+		displayFolder: Logística
+		lineageTag: be789551-1128-4aed-88ee-ffddf9100961
+
+	measure '% No Prazo' = DIVIDE(CALCULATE([Qtd Embarques], fato_logistica_raw[status_entrega] = "No Prazo"), [Qtd Embarques])
+		formatString: 0.0%
+		displayFolder: Logística
+		lineageTag: 7b3ab998-a21b-4785-ae6e-2da487a08bef
+
+	measure '% Atraso Crítico' = DIVIDE(CALCULATE([Qtd Embarques], fato_logistica_raw[status_entrega] = "Atraso Critico"), [Qtd Embarques])
+		formatString: 0.0%
+		displayFolder: Logística
+		lineageTag: 8d09be76-af60-468b-922e-8e0f9d572ab6
+
+	measure '% Custo Frete s/ FOB' = DIVIDE(SUM(fato_logistica_raw[valor_frete_brl]), [Custo FOB Total])
+		formatString: 0.0%
+		displayFolder: Logística
+		lineageTag: 08f4cb0c-d975-4e07-9060-3c263f0ef464
+
+	column id_embarque
+		dataType: int64
+		formatString: 0
+		lineageTag: 789a58b7-7f86-4f9c-8271-0ff8981dc04f
+		summarizeBy: sum
+		sourceColumn: id_embarque
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_embarque
+		dataType: string
+		lineageTag: 8828c364-888b-478a-96a5-e8cd79b62f6a
+		summarizeBy: none
+		sourceColumn: data_embarque
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_chegada
+		dataType: string
+		lineageTag: c7377eaa-bcab-4538-a33f-a3a3cfa2fd79
+		summarizeBy: none
+		sourceColumn: data_chegada
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_fornecedor
+		dataType: int64
+		formatString: 0
+		lineageTag: 365fed9c-d55b-499f-ae95-0076d7701e34
+		summarizeBy: sum
+		sourceColumn: id_fornecedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_modal
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c40d851-af43-4d8e-a24f-6feea8844f76
+		summarizeBy: sum
+		sourceColumn: id_modal
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice
+		dataType: string
+		lineageTag: e5f44a07-026f-4133-b484-188ced1e0bab
+		summarizeBy: none
+		sourceColumn: invoice
+
+		annotation SummarizationSetBy = Automatic
+
+	column peso_total_kg
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f8ef993-a3a9-4898-9b43-0b41fcc8030c
+		summarizeBy: sum
+		sourceColumn: peso_total_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_fob_usd
+		dataType: int64
+		formatString: 0
+		lineageTag: 29dbe20b-47d3-4349-a1a1-9949338013ed
+		summarizeBy: sum
+		sourceColumn: valor_fob_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_frete_usd
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b7bfd0c-d8ea-4387-b34d-bdd7365d072c
+		summarizeBy: sum
+		sourceColumn: valor_frete_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column cambio_dia
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c667af6-5ef5-433a-8a75-f6dc6d1cb62d
+		summarizeBy: sum
+		sourceColumn: cambio_dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_fob_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 673f5081-c833-4286-a873-f963afbf9b31
+		summarizeBy: sum
+		sourceColumn: valor_fob_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_frete_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 89a9ee31-c6d7-4085-9149-d6eb59c0336a
+		summarizeBy: sum
+		sourceColumn: valor_frete_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column imposto_importacao_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 1baa63a8-f4e1-48c3-850a-43204a988bbf
+		summarizeBy: sum
+		sourceColumn: imposto_importacao_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column seguro_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: 6dfd8b1e-2304-44c7-910f-fef43c1c0307
+		summarizeBy: sum
+		sourceColumn: seguro_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_total_importacao_brl
+		dataType: int64
+		formatString: 0
+		lineageTag: f03f1466-42a5-4d8b-94c2-8e7805b47e75
+		summarizeBy: sum
+		sourceColumn: custo_total_importacao_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_planejado_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 9aea44b4-d876-4847-89d0-fb5eb8961eb5
+		summarizeBy: sum
+		sourceColumn: lead_time_planejado_dias
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_real_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cc4f91b-5ecc-4834-9b63-706c93700825
+		summarizeBy: sum
+		sourceColumn: lead_time_real_dias
+
+		annotation SummarizationSetBy = Automatic
+
+	column atraso_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: a9403c39-e50a-41b4-ad73-1ca2f21892bf
+		summarizeBy: sum
+		sourceColumn: atraso_dias
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_entrega
+		dataType: string
+		lineageTag: 7537fd6e-177f-4a88-ab23-5b9abac60442
+		summarizeBy: none
+		sourceColumn: status_entrega
+
+		annotation SummarizationSetBy = Automatic
+
+	column num_containers
+		dataType: int64
+		formatString: 0
+		lineageTag: 152ed3df-277f-4723-aa90-2556537c5100
+		summarizeBy: sum
+		sourceColumn: num_containers
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo_ormuz
+		dataType: string
+		lineageTag: 94ed9503-613c-4af9-9457-95a26a0d8176
+		summarizeBy: none
+		sourceColumn: periodo_ormuz
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_logistica_raw = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("\\Mac\Home\Downloads\raw\raw\fato_logistica_raw.csv"),[Delimiter=";", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"id_embarque", Int64.Type}, {"data_embarque", type text}, {"data_chegada", type text}, {"id_fornecedor", Int64.Type}, {"id_modal", Int64.Type}, {"invoice", type text}, {"peso_total_kg", Int64.Type}, {"valor_fob_usd", Int64.Type}, {"valor_frete_usd", Int64.Type}, {"cambio_dia", Int64.Type}, {"valor_fob_brl", Int64.Type}, {"valor_frete_brl", Int64.Type}, {"imposto_importacao_brl", Int64.Type}, {"seguro_brl", Int64.Type}, {"custo_total_importacao_brl", Int64.Type}, {"lead_time_planejado_dias", Int64.Type}, {"lead_time_real_dias", Int64.Type}, {"atraso_dias", Int64.Type}, {"status_entrega", type text}, {"num_containers", Int64.Type}, {"periodo_ormuz", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

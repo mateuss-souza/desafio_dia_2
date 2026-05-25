@@ -7,7 +7,60 @@
         "x": 0,
         "y": 0
       },
-      "nodes": [],
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 2
+          },
+          "nodeIndex": "dim_cliente_raw",
+          "nodeLineageTag": "b4eebff1-8328-46c5-b082-3735ad2d8b22",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 2
+          },
+          "nodeIndex": "dim_produto_raw",
+          "nodeLineageTag": "af1fbcbf-1e44-4592-be0c-ae7bdd5a5f25",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 0
+          },
+          "nodeIndex": "fato_logistica_raw",
+          "nodeLineageTag": "b8ad4db0-801a-49d7-bc10-aaa5ff76d5fe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 0
+          },
+          "nodeIndex": "fato_vendas_raw",
+          "nodeLineageTag": "4da38161-6a59-4ad2-ab4e-84bc5285aabf",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
       "name": "All tables",
       "zoomValue": 100,
       "pinKeyFieldsToTop": false,

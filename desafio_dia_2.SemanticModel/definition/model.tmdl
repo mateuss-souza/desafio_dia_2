@@ -8,7 +8,16 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["dim_cliente_raw","dim_produto_raw","fato_logistica_raw","fato_vendas_raw"]
+
+ref table dim_cliente_raw
+ref table dim_produto_raw
+ref table fato_logistica_raw
+ref table fato_vendas_raw
+ref table DateTableTemplate_dcdb8e9b-3dee-45d2-ae0d-64a54007326f
+ref table LocalDateTable_efd66eee-d59c-4c4c-9517-a2a33aa57443
 
 ref cultureInfo en-US
 

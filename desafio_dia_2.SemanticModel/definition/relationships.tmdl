@@ -1,0 +1,13 @@
+relationship 0401fcee-0b70-44d8-b37a-a47559116d77
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_vendas_raw.data_venda
+	toColumn: LocalDateTable_efd66eee-d59c-4c4c-9517-a2a33aa57443.Date
+
+relationship AutoDetected_15b9db14-6c05-4802-9088-a3951bf48f96
+	fromColumn: fato_vendas_raw.id_cliente
+	toColumn: dim_cliente_raw.id_cliente
+
+relationship AutoDetected_c20e5acf-d428-4cb3-b890-ce815286b805
+	fromColumn: fato_vendas_raw.id_produto
+	toColumn: dim_produto_raw.id_produto
+
